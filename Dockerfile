@@ -1,12 +1,12 @@
-FROM node:22-slim AS builder
+FROM node:22.14-slim AS builder
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 COPY tsconfig.json ./
 COPY src/ src/
-RUN npm run build
+RUN npm run build && find dist/ -name '*.map' -delete
 
-FROM node:22-slim
+FROM node:22.14-slim
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev

@@ -1,8 +1,9 @@
 import { config } from "../config.js";
 import type { DoltHubQueryResult, DoltLogEntry, WantedItem } from "./types.js";
-import { QUERIES } from "./queries.js";
+import { QUERIES, validateCommitHash } from "./queries.js";
 
 const BASE_URL = "https://www.dolthub.com/api/v1alpha1";
+const FETCH_TIMEOUT_MS = 15000;
 
 export class DoltHubClient {
   private owner: string;
@@ -21,6 +22,7 @@ export class DoltHubClient {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ q: sql }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -57,6 +59,9 @@ export class DoltHubClient {
     fromHash: string,
     toHash: string
   ): Promise<DoltHubQueryResult["rows"]> {
+    if (!validateCommitHash(fromHash) || !validateCommitHash(toHash)) {
+      throw new Error("Invalid commit hash format");
+    }
     const result = await this.query(QUERIES.diffBetween(fromHash, toHash));
     return result.rows;
   }

@@ -16,6 +16,6 @@ process.on("SIGTERM", async () => {
 
 console.log("[House] Mr. House is booting up...");
 bot.start().catch((err) => {
-  console.error("[House] Fatal error:", err);
+  console.error(`[House] Fatal error: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

@@ -18,12 +18,15 @@ import { claimCommand, handleClaim } from "./commands/claim.js";
 import { statsCommand, handleStats } from "./commands/stats.js";
 import type { ChangeEvent } from "../dolthub/types.js";
 
+const COOLDOWN_MS = 5000;
+
 export class HouseBot {
   private client: Client;
   private dolthub: DoltHubClient;
   private store: StateStore;
   private poller: Poller;
   private channel: TextChannel | null = null;
+  private cooldowns = new Map<string, number>();
 
   constructor() {
     this.client = new Client({
@@ -93,6 +96,17 @@ export class HouseBot {
   private async handleInteraction(interaction: Interaction): Promise<void> {
     if (!interaction.isChatInputCommand()) return;
 
+    const now = Date.now();
+    const lastUse = this.cooldowns.get(interaction.user.id) ?? 0;
+    if (now - lastUse < COOLDOWN_MS) {
+      await interaction.reply({
+        content: "*The House does not appreciate impatience. Wait a moment.*",
+        ephemeral: true,
+      });
+      return;
+    }
+    this.cooldowns.set(interaction.user.id, now);
+
     try {
       switch (interaction.commandName) {
         case "browse":
@@ -114,7 +128,7 @@ export class HouseBot {
           });
       }
     } catch (err) {
-      console.error(`[Bot] Command error:`, err);
+      console.error(`[Bot] Command error: ${err instanceof Error ? err.message : String(err)}`);
       const msg = `*${getLine("ERROR")}*`;
       if (interaction.deferred || interaction.replied) {
         await interaction.editReply(msg).catch(() => {});
@@ -169,7 +183,7 @@ export class HouseBot {
           }
         }
       } catch (err) {
-        console.error(`[Bot] Failed to post change for ${event.item.id}:`, err);
+        console.error(`[Bot] Failed to post change for ${event.item.id}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
   }

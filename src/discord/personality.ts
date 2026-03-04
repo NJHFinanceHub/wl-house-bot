@@ -83,7 +83,7 @@ export function getLine(
   let line = lines[index];
   if (vars) {
     for (const [key, value] of Object.entries(vars)) {
-      line = line.replace(new RegExp(`\\{\\{${key}\\}\\}`, "g"), value);
+      line = line.split(`{{${key}}}`).join(value);
     }
   }
   return line;

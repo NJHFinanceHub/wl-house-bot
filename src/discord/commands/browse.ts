@@ -103,6 +103,7 @@ export async function handleBrowse(
 
   const collector = reply.createMessageComponentCollector({
     componentType: ComponentType.Button,
+    filter: (btn) => btn.user.id === interaction.user.id,
     time: 120_000,
   });
 

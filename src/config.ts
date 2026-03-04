@@ -18,6 +18,6 @@ export const config = {
     repo: process.env["DOLTHUB_REPO"] ?? "wl-commons",
     branch: process.env["DOLTHUB_BRANCH"] ?? "main",
   },
-  pollIntervalMs: parseInt(process.env["POLL_INTERVAL_MS"] ?? "60000", 10),
+  pollIntervalMs: Math.max(10000, parseInt(process.env["POLL_INTERVAL_MS"] ?? "60000", 10)),
   dbPath: process.env["DB_PATH"] ?? "./data/state.db",
 };

@@ -4,6 +4,7 @@ import {
 } from "discord.js";
 import { DoltHubClient } from "../../dolthub/client.js";
 import { buildWantedEmbed } from "../embeds/wanted-embed.js";
+import { validateId } from "../../dolthub/queries.js";
 
 export const bountyCommand = new SlashCommandBuilder()
   .setName("bounty")
@@ -21,7 +22,14 @@ export async function handleBounty(
 ): Promise<void> {
   await interaction.deferReply();
 
-  const id = interaction.options.getString("id", true);
+  const id = interaction.options.getString("id", true).trim();
+  if (!validateId(id)) {
+    await interaction.editReply(
+      "Invalid ID format. The House requires alphanumeric characters and hyphens only."
+    );
+    return;
+  }
+
   const item = await client.getWantedById(id);
 
   if (!item) {
