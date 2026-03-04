@@ -69,6 +69,21 @@ export class StateStore {
       .run(itemId, messageId, channelId, status);
   }
 
+  hasSeenPull(pullId: string): boolean {
+    const row = this.db
+      .prepare("SELECT 1 FROM seen_pulls WHERE pull_id = ?")
+      .get(pullId);
+    return !!row;
+  }
+
+  markPullSeen(pullId: string, title: string, creator: string, state: string): void {
+    this.db
+      .prepare(
+        "INSERT OR IGNORE INTO seen_pulls (pull_id, title, creator, state) VALUES (?, ?, ?, ?)"
+      )
+      .run(pullId, title, creator, state);
+  }
+
   logPoll(commitHash: string, changesFound: number): void {
     this.db
       .prepare("INSERT INTO poll_log (commit_hash, changes_found) VALUES (?, ?)")

@@ -4,7 +4,7 @@ COPY package.json package-lock.json* ./
 RUN npm ci
 COPY tsconfig.json ./
 COPY src/ src/
-RUN npm run build && find dist/ -name '*.map' -delete
+RUN ./node_modules/.bin/tsc && find dist/ -name '*.map' -delete
 
 FROM node:22.14-slim
 WORKDIR /app

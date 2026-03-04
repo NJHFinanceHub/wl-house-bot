@@ -2,11 +2,18 @@ export interface WantedItem {
   id: string;
   title: string;
   description: string;
+  project: string;
   type: string;
   priority: number;
+  tags: string | null;
   status: string;
   claimed_by: string | null;
-  completed_by: string | null;
+  posted_by: string | null;
+  effort_level: string | null;
+  evidence_url: string | null;
+  sandbox_required: boolean;
+  sandbox_scope: string | null;
+  sandbox_min_tier: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -27,7 +34,9 @@ export interface DoltDiffRow {
   from_priority: number | null;
   from_status: string | null;
   from_claimed_by: string | null;
-  from_completed_by: string | null;
+  from_posted_by: string | null;
+  from_effort_level: string | null;
+  from_evidence_url: string | null;
   from_created_at: string | null;
   from_updated_at: string | null;
   to_id: string | null;
@@ -37,7 +46,9 @@ export interface DoltDiffRow {
   to_priority: number | null;
   to_status: string | null;
   to_claimed_by: string | null;
-  to_completed_by: string | null;
+  to_posted_by: string | null;
+  to_effort_level: string | null;
+  to_evidence_url: string | null;
   to_created_at: string | null;
   to_updated_at: string | null;
 }
@@ -63,6 +74,6 @@ export interface DoltHubQueryResult {
   repository_name: string;
   commit_ref: string;
   sql_query: string;
-  schema_information: Array<{ column_name: string; type_info: string }>;
+  schema: Array<{ columnName: string; columnType: string }>;
   rows: Array<Record<string, unknown>>;
 }

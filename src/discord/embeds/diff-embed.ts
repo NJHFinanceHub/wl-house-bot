@@ -24,7 +24,6 @@ const EVENT_TITLES: Record<string, string> = {
 export function buildDiffEmbed(event: ChangeEvent): EmbedBuilder {
   const vars: Record<string, string> = {};
   if (event.item.claimed_by) vars["claimed_by"] = event.item.claimed_by;
-  if (event.item.completed_by) vars["completed_by"] = event.item.completed_by;
 
   const line = getLine(event.type, event.item.id, vars);
 

@@ -49,8 +49,20 @@ export async function handleBrowse(
 ): Promise<void> {
   await interaction.deferReply();
 
+  const ALLOWED_STATUSES = new Set(["open", "claimed", "in_progress", "completed", "closed"]);
+  const ALLOWED_TYPES = new Set(["bug", "feature", "task", "bounty", "epic"]);
+
   const status = interaction.options.getString("status");
   const type = interaction.options.getString("type");
+
+  if (status && !ALLOWED_STATUSES.has(status)) {
+    await interaction.editReply("Invalid status filter.");
+    return;
+  }
+  if (type && !ALLOWED_TYPES.has(type)) {
+    await interaction.editReply("Invalid type filter.");
+    return;
+  }
 
   let items: WantedItem[];
   if (status) {

@@ -17,11 +17,9 @@ export class DoltHubClient {
   }
 
   private async query(sql: string): Promise<DoltHubQueryResult> {
-    const url = `${BASE_URL}/${this.owner}/${this.repo}/${this.branch}`;
+    const params = new URLSearchParams({ q: sql });
+    const url = `${BASE_URL}/${this.owner}/${this.repo}/${this.branch}?${params}`;
     const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: sql }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 

@@ -22,5 +22,13 @@ export function runMigrations(db: Database.Database): void {
       changes_found INTEGER NOT NULL DEFAULT 0,
       polled_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS seen_pulls (
+      pull_id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      creator TEXT NOT NULL,
+      state TEXT NOT NULL,
+      first_seen_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 }

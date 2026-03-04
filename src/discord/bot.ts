@@ -17,6 +17,8 @@ import { bountyCommand, handleBounty } from "./commands/bounty.js";
 import { claimCommand, handleClaim } from "./commands/claim.js";
 import { statsCommand, handleStats } from "./commands/stats.js";
 import type { ChangeEvent } from "../dolthub/types.js";
+import type { DoltHubPull } from "../dolthub/pulls.js";
+import { buildPullEmbed } from "./embeds/pull-embed.js";
 
 const COOLDOWN_MS = 5000;
 
@@ -55,8 +57,10 @@ export class HouseBot {
         throw new Error(`Channel ${config.discord.channelId} not found`);
       }
 
-      // Startup message
-      await this.channel.send(`*${getLine("STARTUP")}*`);
+      // Only post startup message on first run (fresh DB)
+      if (this.store.isFirstRun()) {
+        await this.channel.send(`*${getLine("STARTUP")}*`);
+      }
 
       // Initialize poller
       await this.poller.initialize();
@@ -106,6 +110,9 @@ export class HouseBot {
       return;
     }
     this.cooldowns.set(interaction.user.id, now);
+    for (const [uid, ts] of this.cooldowns) {
+      if (now - ts > COOLDOWN_MS * 10) this.cooldowns.delete(uid);
+    }
 
     try {
       switch (interaction.commandName) {
@@ -140,6 +147,7 @@ export class HouseBot {
 
   private wirePollerEvents(): void {
     this.poller.on("changes", (events) => void this.handleChanges(events));
+    this.poller.on("pulls", (pulls) => void this.handleNewPulls(pulls));
     this.poller.on("error", (err) =>
       console.error(`[Poller] Error:`, err.message)
     );
@@ -184,6 +192,20 @@ export class HouseBot {
         }
       } catch (err) {
         console.error(`[Bot] Failed to post change for ${event.item.id}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+
+  private async handleNewPulls(pulls: DoltHubPull[]): Promise<void> {
+    if (!this.channel) return;
+
+    for (const pull of pulls) {
+      try {
+        const embed = buildPullEmbed(pull);
+        await this.channel.send({ embeds: [embed] });
+        console.log(`[Bot] Posted PR #${pull.pull_id}: ${pull.title}`);
+      } catch (err) {
+        console.error(`[Bot] Failed to post PR #${pull.pull_id}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
   }

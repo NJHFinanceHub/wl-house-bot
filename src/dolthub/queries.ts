@@ -19,7 +19,7 @@ export const QUERIES = {
     `SELECT * FROM wanted WHERE id = '${escapeSql(id)}'`,
 
   diffBetween: (fromHash: string, toHash: string) =>
-    `SELECT * FROM dolt_diff('wanted', '${escapeSql(fromHash)}', '${escapeSql(toHash)}')`,
+    `SELECT * FROM dolt_diff('${escapeSql(fromHash)}', '${escapeSql(toHash)}', 'wanted')`,
 
   wantedCount: `SELECT status, COUNT(*) as count FROM wanted GROUP BY status`,
 

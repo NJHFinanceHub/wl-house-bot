@@ -55,8 +55,8 @@ export function buildWantedEmbed(item: WantedItem): EmbedBuilder {
   if (item.claimed_by) {
     embed.addFields({ name: "Claimed By", value: item.claimed_by, inline: true });
   }
-  if (item.completed_by) {
-    embed.addFields({ name: "Completed By", value: item.completed_by, inline: true });
+  if (item.posted_by) {
+    embed.addFields({ name: "Posted By", value: item.posted_by, inline: true });
   }
 
   embed.setFooter({ text: `Wasteland Wanted Board • ${config.dolthub.owner}/${config.dolthub.repo}` });

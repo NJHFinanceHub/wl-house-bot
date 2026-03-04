@@ -2,10 +2,12 @@ import { EventEmitter } from "node:events";
 import { DoltHubClient } from "../dolthub/client.js";
 import { StateStore } from "../state/store.js";
 import { diffRowsToEvents } from "./differ.js";
+import { fetchOpenPulls, type DoltHubPull } from "../dolthub/pulls.js";
 import type { ChangeEvent } from "../dolthub/types.js";
 
 export interface PollerEvents {
   changes: (events: ChangeEvent[]) => void;
+  pulls: (pulls: DoltHubPull[]) => void;
   error: (error: Error) => void;
   poll: (commitHash: string, changesCount: number) => void;
 }
@@ -33,6 +35,17 @@ export class Poller extends EventEmitter {
       console.log(`[Poller] First run — snapshotting at commit ${commit.commit_hash}`);
       this.store.setLastCommitHash(commit.commit_hash);
       this.store.logPoll(commit.commit_hash, 0);
+
+      // Snapshot existing PRs so we don't notify for old ones
+      try {
+        const pulls = await fetchOpenPulls();
+        for (const pull of pulls) {
+          this.store.markPullSeen(pull.pull_id, pull.title, pull.creator, pull.state);
+        }
+        console.log(`[Poller] Snapshotted ${pulls.length} existing PRs`);
+      } catch (err) {
+        console.error(`[Poller] Failed to snapshot PRs: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
   }
 
@@ -75,8 +88,31 @@ export class Poller extends EventEmitter {
       }
 
       this.store.setLastCommitHash(commit.commit_hash);
+
+      // Also check for new PRs
+      await this.pollPulls();
     } catch (err) {
       this.emit("error", err instanceof Error ? err : new Error(String(err)));
+    }
+  }
+
+  private async pollPulls(): Promise<void> {
+    try {
+      const pulls = await fetchOpenPulls();
+      const newPulls: DoltHubPull[] = [];
+
+      for (const pull of pulls) {
+        if (!this.store.hasSeenPull(pull.pull_id)) {
+          this.store.markPullSeen(pull.pull_id, pull.title, pull.creator, pull.state);
+          newPulls.push(pull);
+        }
+      }
+
+      if (newPulls.length > 0) {
+        this.emit("pulls", newPulls);
+      }
+    } catch (err) {
+      console.error(`[Poller] PR poll error: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 }
