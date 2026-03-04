@@ -1,0 +1,24 @@
+{
+  "name": "wl-house-bot",
+  "version": "1.0.0",
+  "description": "Mr. House monitors the Wasteland wanted board and reports to Discord",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch"
+  },
+  "keywords": ["discord", "dolthub", "wasteland", "bot"],
+  "author": "NJHFinanceHub",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "discord.js": "^14.18.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3"
+  }
+}
