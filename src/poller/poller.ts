@@ -75,6 +75,9 @@ export class Poller extends EventEmitter {
 
       console.log(`[Poller] New commit: ${commit.commit_hash} (was: ${lastHash})`);
 
+      // Advance the stored hash first to prevent infinite retry loops on diff failure
+      this.store.setLastCommitHash(commit.commit_hash);
+
       if (lastHash) {
         const diffRows = await this.client.getDiff(lastHash, commit.commit_hash);
         const events = diffRowsToEvents(diffRows);
@@ -86,8 +89,6 @@ export class Poller extends EventEmitter {
         this.store.logPoll(commit.commit_hash, events.length);
         this.emit("poll", commit.commit_hash, events.length);
       }
-
-      this.store.setLastCommitHash(commit.commit_hash);
 
       // Also check for new PRs
       await this.pollPulls();

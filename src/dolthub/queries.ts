@@ -7,7 +7,8 @@ export function validateId(id: string): boolean {
 }
 
 export function validateCommitHash(hash: string): boolean {
-  return /^[0-9a-f]{1,64}$/i.test(hash);
+  // Dolt commit hashes are base32-encoded (alphanumeric), not hex
+  return /^[0-9a-z]{1,64}$/i.test(hash);
 }
 
 export const QUERIES = {
